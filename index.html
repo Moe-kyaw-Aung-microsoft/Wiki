@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wiki — Moe Kyaw Aung · Android Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:      #1a1208;
+  --paper:    #f5f0e8;
+  --paper2:   #ede7d9;
+  --gold:     #b8860b;
+  --gold-lt:  #d4a017;
+  --emerald:  #1a4a3a;
+  --emerald2: #2d6b52;
+  --rust:     #8b3a1e;
+  --muted:    #6b5f4a;
+  --border:   #c8bca8;
+  --white:    #fdfaf4;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Lora', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+/* ── PAPER TEXTURE ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:1;
+}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:260px;flex-shrink:0;
+  background: var(--emerald);
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;
+  border-right: 3px solid var(--gold);
+}
+.sidebar-brand{
+  padding:32px 24px 20px;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.sidebar-brand .label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;color:rgba(212,160,23,0.7);
+  letter-spacing:0.2em;text-transform:uppercase;
+  margin-bottom:6px;
+}
+.sidebar-brand h1{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:900;
+  color:#fdfaf4;line-height:1.2;
+}
+.sidebar-brand h1 em{color:var(--gold-lt);font-style:italic}
+.sidebar-brand .role{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.62rem;color:rgba(255,255,255,0.45);
+  margin-top:6px;letter-spacing:0.05em;
+}
+
+.sidebar-nav{padding:20px 0;flex:1}
+.nav-section{margin-bottom:8px}
+.nav-section-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:rgba(212,160,23,0.6);padding:8px 24px 4px;
+}
+.nav-link{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 24px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.72rem;color:rgba(255,255,255,0.6);
+  text-decoration:none;transition:all 0.2s;
+  border-left:2px solid transparent;
+}
+.nav-link:hover,.nav-link.active{
+  color:#fdfaf4;background:rgba(255,255,255,0.06);
+  border-left-color:var(--gold-lt);
+}
+.nav-link .icon{font-size:0.8rem;width:16px;text-align:center}
+
+.sidebar-footer{
+  padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.58rem;color:rgba(255,255,255,0.25);
+  letter-spacing:0.05em;
+}
+
+/* ── MAIN ── */
+.main{flex:1;overflow:hidden}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:var(--white);
+  border-bottom:2px solid var(--border);
+  padding:14px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.breadcrumb{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;color:var(--muted);
+  display:flex;align-items:center;gap:8px;
+}
+.breadcrumb .sep{color:var(--gold)}
+.breadcrumb .current{color:var(--ink)}
+.topbar-actions{display:flex;gap:10px}
+.topbar-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;padding:6px 14px;border-radius:3px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;text-decoration:none;
+  display:flex;align-items:center;gap:6px;
+}
+.topbar-btn:hover{border-color:var(--gold);color:var(--gold)}
+.topbar-btn.primary{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+.topbar-btn.primary:hover{background:var(--emerald2)}
+
+/* ── CONTENT ── */
+.content{padding:48px;max-width:820px}
+
+/* ── PAGE HERO ── */
+.page-hero{
+  margin-bottom:48px;
+  padding-bottom:32px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.page-hero::after{
+  content:'';position:absolute;bottom:-1px;left:0;width:80px;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-lt));
+}
+.page-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;color:var(--gold);
+  letter-spacing:0.2em;text-transform:uppercase;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.page-eyebrow::before{content:'§';font-style:normal}
+.page-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,5vw,3.2rem);font-weight:900;
+  color:var(--ink);line-height:1.1;margin-bottom:16px;
+}
+.page-title em{color:var(--emerald);font-style:italic}
+.page-subtitle{
+  font-size:1.05rem;color:var(--muted);
+  max-width:580px;line-height:1.7;
+  font-style:italic;
+}
+.page-meta{
+  margin-top:20px;display:flex;gap:20px;flex-wrap:wrap;
+}
+.meta-item{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.62rem;color:var(--muted);
+  display:flex;align-items:center;gap:5px;
+}
+.meta-item strong{color:var(--ink)}
+
+/* ── SECTION HEADERS ── */
+.wiki-h2{
+  font-family:'Playfair Display',serif;
+  font-size:1.6rem;font-weight:700;
+  color:var(--ink);margin:48px 0 20px;
+  display:flex;align-items:center;gap:14px;
+}
+.wiki-h2::before{
+  content:'';display:block;width:4px;height:28px;
+  background:linear-gradient(to bottom,var(--gold),var(--emerald));
+  border-radius:2px;flex-shrink:0;
+}
+.wiki-h3{
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem;font-weight:700;font-style:italic;
+  color:var(--emerald);margin:28px 0 12px;
+}
+
+/* ── BODY TEXT ── */
+.wiki-p{
+  color:var(--ink);margin-bottom:16px;
+  font-size:0.97rem;line-height:1.85;
+}
+
+/* ── CALLOUT BOXES ── */
+.callout{
+  border-radius:4px;padding:18px 22px;margin:24px 0;
+  position:relative;overflow:hidden;
+}
+.callout::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+}
+.callout-info{background:rgba(26,74,58,0.06);border:1px solid rgba(26,74,58,0.15)}
+.callout-info::before{background:var(--emerald)}
+.callout-warn{background:rgba(184,134,11,0.07);border:1px solid rgba(184,134,11,0.2)}
+.callout-warn::before{background:var(--gold)}
+.callout-tip{background:rgba(139,58,30,0.05);border:1px solid rgba(139,58,30,0.15)}
+.callout-tip::before{background:var(--rust)}
+.callout-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;
+  font-weight:500;margin-bottom:6px;
+}
+.callout-info .callout-label{color:var(--emerald)}
+.callout-warn .callout-label{color:var(--gold)}
+.callout-tip .callout-label{color:var(--rust)}
+.callout p{font-size:0.9rem;color:var(--ink);margin:0}
+
+/* ── CODE BLOCKS ── */
+.code-block{
+  background:var(--emerald);
+  border-radius:6px;overflow:hidden;
+  margin:20px 0;box-shadow:0 4px 20px rgba(0,0,0,0.15);
+}
+.code-header{
+  background:rgba(0,0,0,0.25);
+  padding:10px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.code-dots{display:flex;gap:6px}
+.code-dot{width:10px;height:10px;border-radius:50%}
+.code-dot:nth-child(1){background:#ff5f56}
+.code-dot:nth-child(2){background:#ffbd2e}
+.code-dot:nth-child(3){background:#27c93f}
+.code-lang{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;color:rgba(255,255,255,0.35);
+  letter-spacing:0.1em;text-transform:uppercase;
+}
+.code-body{
+  padding:20px 22px;overflow-x:auto;
+}
+.code-body pre{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.78rem;line-height:1.7;
+  color:rgba(253,250,244,0.9);
+  white-space:pre;
+}
+.code-body .kw{color:#d4a017}
+.code-body .fn{color:#7ec8a0}
+.code-body .st{color:#f4b8a0}
+.code-body .cm{color:rgba(255,255,255,0.3);font-style:italic}
+.code-body .an{color:#c8a0f4}
+
+/* ── TABLE ── */
+.wiki-table{width:100%;border-collapse:collapse;margin:20px 0;font-size:0.88rem}
+.wiki-table th{
+  background:var(--emerald);color:#fdfaf4;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;font-weight:500;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:10px 16px;text-align:left;
+}
+.wiki-table td{
+  padding:10px 16px;border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+.wiki-table tr:nth-child(even) td{background:rgba(26,74,58,0.03)}
+.wiki-table tr:hover td{background:rgba(184,134,11,0.05)}
+.wiki-table code{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.8rem;background:rgba(26,74,58,0.08);
+  padding:2px 6px;border-radius:3px;color:var(--emerald);
+}
+
+/* ── INLINE CODE ── */
+code{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.82em;background:rgba(26,74,58,0.08);
+  padding:2px 6px;border-radius:3px;color:var(--emerald);
+}
+
+/* ── STEP CARDS ── */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{
+  display:flex;gap:20px;
+  padding:20px 0;border-bottom:1px dashed var(--border);
+}
+.step:last-child{border-bottom:none}
+.step-num{
+  font-family:'Playfair Display',serif;
+  font-size:2.5rem;font-weight:900;font-style:italic;
+  color:rgba(184,134,11,0.2);flex-shrink:0;
+  width:50px;line-height:1;
+}
+.step-content h4{
+  font-family:'Playfair Display',serif;
+  font-size:1rem;font-weight:700;color:var(--ink);
+  margin-bottom:6px;
+}
+.step-content p{font-size:0.88rem;color:var(--muted);margin:0}
+
+/* ── TAGS ── */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.wiki-tag{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;padding:4px 12px;border-radius:2px;
+  border:1px solid var(--border);color:var(--muted);
+  background:rgba(255,255,255,0.5);
+  transition:all 0.2s;cursor:default;
+}
+.wiki-tag:hover{border-color:var(--gold);color:var(--gold);background:rgba(184,134,11,0.05)}
+.wiki-tag.em{border-color:var(--emerald);color:var(--emerald);background:rgba(26,74,58,0.05)}
+
+/* ── TOC ASIDE ── */
+.toc{
+  float:right;width:220px;margin:0 0 24px 32px;
+  background:var(--white);
+  border:1px solid var(--border);border-radius:4px;
+  padding:16px 18px;
+  font-size:0.82rem;
+}
+.toc-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--gold);font-weight:500;margin-bottom:10px;
+}
+.toc ol{padding-left:16px;color:var(--muted)}
+.toc li{margin-bottom:4px}
+.toc a{color:var(--muted);text-decoration:none;font-size:0.78rem}
+.toc a:hover{color:var(--emerald)}
+
+/* ── DIVIDER ── */
+.ornament{
+  text-align:center;color:var(--gold);
+  font-size:1rem;margin:40px 0;letter-spacing:0.3em;
+  opacity:0.5;
+}
+
+/* ── GRID CARDS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.info-card{
+  background:var(--white);
+  border:1px solid var(--border);border-radius:5px;
+  padding:20px;transition:all 0.25s;
+}
+.info-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 24px rgba(184,134,11,0.1)}
+.info-card-title{
+  font-family:'Playfair Display',serif;
+  font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.info-card p{font-size:0.83rem;color:var(--muted);margin:0;line-height:1.6}
+
+/* ── BLOCKQUOTE ── */
+blockquote{
+  border-left:3px solid var(--gold);
+  margin:24px 0;padding:12px 0 12px 20px;
+  font-style:italic;color:var(--muted);
+  font-size:1rem;
+}
+blockquote cite{
+  display:block;margin-top:8px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;font-style:normal;color:var(--gold);
+}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity 0.5s,transform 0.5s}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .content{padding:24px}
+  .grid-2{grid-template-columns:1fr}
+  .toc{float:none;width:100%;margin:0 0 24px 0}
+  .topbar{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="label">Developer Wiki</div>
+    <h1>Moe Kyaw<br/><em>Aung</em></h1>
+    <div class="role">Senior Android Developer</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-title">Getting Started</div>
+      <a href="#overview" class="nav-link active"><span class="icon">◈</span> Overview</a>
+      <a href="#setup" class="nav-link"><span class="icon">⚙</span> Dev Setup</a>
+      <a href="#architecture" class="nav-link"><span class="icon">◻</span> Architecture</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Projects</div>
+      <a href="#translator" class="nav-link"><span class="icon">◆</span> MoekyawTranslator</a>
+      <a href="#cicd" class="nav-link"><span class="icon">⟳</span> CI/CD Pipeline</a>
+      <a href="#portfolio" class="nav-link"><span class="icon">◈</span> Portfolio Site</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Standards</div>
+      <a href="#codestyle" class="nav-link"><span class="icon">✦</span> Code Style</a>
+      <a href="#testing" class="nav-link"><span class="icon">◉</span> Testing Guide</a>
+      <a href="#git" class="nav-link"><span class="icon">⌥</span> Git Workflow</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">References</div>
+      <a href="#stack" class="nav-link"><span class="icon">▸</span> Full Tech Stack</a>
+      <a href="#changelog" class="nav-link"><span class="icon">◎</span> Changelog</a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    Last updated · March 2025<br/>
+    github.com/Moe-kyaw-Aung-microsoft
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>Wiki</span>
+      <span class="sep">›</span>
+      <span>Getting Started</span>
+      <span class="sep">›</span>
+      <span class="current">Overview</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="https://github.com/Moe-kyaw-Aung-microsoft" target="_blank" class="topbar-btn">⌥ GitHub</a>
+      <a href="index.html" class="topbar-btn primary">Portfolio ↗</a>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PAGE HERO -->
+    <div class="page-hero reveal" id="overview">
+      <div class="page-eyebrow">Getting Started</div>
+      <h1 class="page-title">Developer <em>Wiki</em></h1>
+      <p class="page-subtitle">
+        A living reference for projects, architecture decisions, coding standards,
+        and DevOps practices maintained by Moe Kyaw Aung — Senior Android Developer at Microsoft.
+      </p>
+      <div class="page-meta">
+        <div class="meta-item">✦ <strong>Version</strong> 2025.03</div>
+        <div class="meta-item">✦ <strong>Stack</strong> Kotlin · Jetpack · Firebase</div>
+        <div class="meta-item">✦ <strong>Location</strong> Tachileik, Myanmar</div>
+      </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc reveal">
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#setup">Dev Environment</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#translator">MoekyawTranslator</a></li>
+        <li><a href="#cicd">CI/CD Pipeline</a></li>
+        <li><a href="#codestyle">Code Style</a></li>
+        <li><a href="#git">Git Workflow</a></li>
+        <li><a href="#stack">Tech Stack</a></li>
+      </ol>
+    </div>
+
+    <p class="wiki-p reveal">
+      This wiki documents all active repositories, development standards and architectural
+      decisions under the <code>Moe-kyaw-Aung-microsoft</code> GitHub organisation.
+      It serves as the single source of truth for onboarding, contribution guidelines,
+      and project history.
+    </p>
+
+    <div class="callout callout-info reveal">
+      <div class="callout-label">📌 Note</div>
+      <p>All projects follow <strong>Clean Architecture + MVVM</strong> by default.
+      Any deviation must be documented in that project's own wiki page.</p>
+    </div>
+
+    <!-- DEV SETUP -->
+    <h2 class="wiki-h2 reveal" id="setup">Development Environment</h2>
+
+    <p class="wiki-p reveal">
+      The following tools are required before contributing to any project in this organisation.
+      Versions listed are the minimum supported; always prefer the latest stable release.
+    </p>
+
+    <div class="code-block reveal">
+      <div class="code-header">
+        <div class="code-dots">
+          <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        </div>
+        <span class="code-lang">bash — setup</span>
+      </div>
+      <div class="code-body"><pre><span class="cm"># 1. Clone the repo</span>
+git clone https://github.com/Moe-kyaw-Aung-microsoft/&lt;repo&gt;.git
+<span class="kw">cd</span> &lt;repo&gt;
+
+<span class="cm"># 2. Create local.properties (never commit this)</span>
+<span class="fn">echo</span> <span class="st">"ANTHROPIC_API_KEY=your_key_here"</span> &gt;&gt; local.properties
+
+<span class="cm"># 3. Sync Gradle dependencies</span>
+<span class="fn">./gradlew</span> dependencies
+
+<span class="cm"># 4. Run lint + unit tests</span>
+<span class="fn">./gradlew</span> lint test</pre></div>
+    </div>
+
+    <div class="grid-2 reveal">
+      <div class="info-card">
+        <div class="info-card-title">🛠 Required Tools</div>
+        <p>Android Studio Hedgehog+ · JDK 17 · Git 2.40+ · Gradle 8.x · Postman</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">📦 Recommended Extensions</div>
+        <p>Kotlin plugin · Compose Preview · Rainbow Brackets · GitToolBox · Detekt</p>
+      </div>
+    </div>
+
+    <!-- ARCHITECTURE -->
+    <h2 class="wiki-h2 reveal" id="architecture">Architecture</h2>
+
+    <p class="wiki-p reveal">
+      Every project adopts <strong>Clean Architecture</strong> with strict layer separation.
+      The dependency rule flows inward — outer layers depend on inner layers, never the reverse.
+    </p>
+
+    <div class="code-block reveal">
+      <div class="code-header">
+        <div class="code-dots">
+          <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        </div>
+        <span class="code-lang">kotlin — architecture layers</span>
+      </div>
+      <div class="code-body"><pre><span class="cm">// Layer Structure</span>
+<span class="an">app/</span>
+ ├── <span class="an">presentation/</span>   <span class="cm">// Compose UI · ViewModel · UiState</span>
+ ├── <span class="an">domain/</span>         <span class="cm">// UseCases · Repository interfaces · Models</span>
+ ├── <span class="an">data/</span>           <span class="cm">// Repository impl · Remote · Local · Mappers</span>
+ └── <span class="an">di/</span>             <span class="cm">// Hilt modules · Dependency injection</span>
+
+<span class="cm">// ViewModel pattern</span>
+<span class="kw">class</span> <span class="fn">TranslatorViewModel</span> <span class="kw">@Inject constructor</span>(
+    <span class="kw">private val</span> translateUseCase: <span class="fn">TranslateUseCase</span>
+) : ViewModel() {
+
+    <span class="kw">private val</span> _uiState = MutableStateFlow(TranslatorUiState())
+    <span class="kw">val</span> uiState = _uiState.asStateFlow()
+
+    <span class="kw">fun</span> <span class="fn">translate</span>(text: String, target: Language) {
+        viewModelScope.launch {
+            translateUseCase(text, target)
+                .onSuccess { _uiState.update { s -> s.copy(result = it) } }
+                .onFailure { _uiState.update { s -> s.copy(error = it.message) } }
+        }
+    }
+}</pre></div>
+    </div>
+
+    <div class="callout callout-warn reveal">
+      <div class="callout-label">⚠ Rule</div>
+      <p>The <strong>domain</strong> layer must have <em>zero</em> Android framework dependencies.
+      Pure Kotlin only. This ensures full unit testability without an emulator.</p>
+    </div>
+
+    <!-- TRANSLATOR PROJECT -->
+    <h2 class="wiki-h2 reveal" id="translator">MoekyawTranslator</h2>
+
+    <blockquote class="reveal">
+      A fully native Android translation app powered by the Anthropic Claude API,
+      supporting 8 languages with speech recognition and TTS integration.
+      <cite>— Project README</cite>
+    </blockquote>
+
+    <h3 class="wiki-h3 reveal">Supported Languages</h3>
+    <div class="tag-cloud reveal">
+      <span class="wiki-tag em">🇲🇲 Myanmar</span>
+      <span class="wiki-tag em">🇺🇸 English</span>
+      <span class="wiki-tag">🇨🇳 Chinese</span>
+      <span class="wiki-tag">🇹🇭 Thai</span>
+      <span class="wiki-tag">🇯🇵 Japanese</span>
+      <span class="wiki-tag">🇰🇷 Korean</span>
+      <span class="wiki-tag">🇮🇳 Hindi</span>
+      <span class="wiki-tag">🇫🇷 French</span>
+    </div>
+
+    <h3 class="wiki-h3 reveal">Key Implementation Notes</h3>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>SpeechRecognizer — Main Thread</h4>
+          <p>Always instantiate <code>SpeechRecognizer</code> on the main thread.
+          Use <code>MainScope().launch</code> or <code>withContext(Dispatchers.Main)</code>
+          when creating from a coroutine context.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>API Key Security</h4>
+          <p>Store <code>ANTHROPIC_API_KEY</code> in <code>local.properties</code>, read via
+          <code>BuildConfig</code>. Never hardcode or commit to version control.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>In-flight Job Cancellation</h4>
+          <p>Cancel any active translation <code>Job</code> when the user swaps languages
+          mid-request to prevent stale responses populating the UI.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>UtteranceProgressListener</h4>
+          <p>Use <code>setOnUtteranceProgressListener</code> (not the deprecated
+          <code>setUtteranceProgressListener</code>) and always pass a unique
+          <code>utteranceId</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CI/CD -->
+    <h2 class="wiki-h2 reveal" id="cicd">CI/CD Pipeline</h2>
+
+    <p class="wiki-p reveal">
+      All repositories use <strong>GitHub Actions</strong> for automated build, test,
+      lint and release workflows. The pipeline runs on every push to <code>main</code>
+      and on all pull requests.
+    </p>
+
+    <table class="wiki-table reveal">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Trigger</th>
+          <th>Action</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>build</code></td>
+          <td>Push / PR</td>
+          <td>Assemble debug APK</td>
+          <td>✅ Active</td>
+        </tr>
+        <tr>
+          <td><code>lint</code></td>
+          <td>Push / PR</td>
+          <td>Detekt + Android Lint</td>
+          <td>✅ Active</td>
+        </tr>
+        <tr>
+          <td><code>test</code></td>
+          <td>Push / PR</td>
+          <td>JUnit unit tests</td>
+          <td>✅ Active</td>
+        </tr>
+        <tr>
+          <td><code>release</code></td>
+          <td>Tag push</td>
+          <td>Sign + upload to Play Store</td>
+          <td>✅ Active</td>
+        </tr>
+        <tr>
+          <td><code>deps</code></td>
+          <td>Weekly cron</td>
+          <td>Dependency vulnerability scan</td>
+          <td>✅ Active</td>
+        </tr>
+        <tr>
+          <td><code>snake</code></td>
+          <td>Every 12h</td>
+          <td>Generate contribution SVG</td>
+          <td>⚙ Setup needed</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ornament">— ✦ —</div>
+
+    <!-- CODE STYLE -->
+    <h2 class="wiki-h2 reveal" id="codestyle">Code Style</h2>
+
+    <div class="grid-2 reveal">
+      <div class="info-card">
+        <div class="info-card-title">✦ Naming</div>
+        <p><code>camelCase</code> for functions/vars · <code>PascalCase</code> for classes ·
+        <code>SCREAMING_SNAKE</code> for constants · <code>_prefix</code> for private StateFlow</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">✦ Compose</div>
+        <p>Stateless composables where possible. Hoist state to ViewModel.
+        Use <code>remember</code> and <code>derivedStateOf</code> judiciously.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">✦ Coroutines</div>
+        <p>Prefer <code>Flow</code> over callbacks. Always use structured concurrency.
+        Cancel jobs on <code>onCleared()</code> via <code>viewModelScope</code>.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">✦ Error Handling</div>
+        <p>Wrap all API calls in <code>runCatching</code>. Surface errors as
+        <code>UiState.error</code> — never crash silently.</p>
+      </div>
+    </div>
+
+    <!-- GIT WORKFLOW -->
+    <h2 class="wiki-h2 reveal" id="git">Git Workflow</h2>
+
+    <div class="callout callout-tip reveal">
+      <div class="callout-label">🌿 Branch Strategy</div>
+      <p>Use <strong>GitHub Flow</strong>: branch from <code>main</code>, open a PR,
+      require review + passing CI before merge. No direct pushes to <code>main</code>.</p>
+    </div>
+
+    <div class="code-block reveal">
+      <div class="code-header">
+        <div class="code-dots">
+          <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        </div>
+        <span class="code-lang">bash — commit conventions</span>
+      </div>
+      <div class="code-body"><pre><span class="cm"># Conventional Commits format</span>
+<span class="fn">feat</span><span class="st">(translator)</span>: add Korean language support
+<span class="fn">fix</span><span class="st">(tts)</span>: use UtteranceProgressListener correctly
+<span class="fn">refactor</span><span class="st">(vm)</span>: cancel in-flight job on language swap
+<span class="fn">ci</span><span class="st">(actions)</span>: add dependency vulnerability scan job
+<span class="fn">docs</span><span class="st">(wiki)</span>: add architecture overview page
+
+<span class="cm"># Branch naming</span>
+feature/add-hindi-support
+fix/speech-recognizer-thread
+chore/update-dependencies</pre></div>
+    </div>
+
+    <!-- FULL TECH STACK -->
+    <h2 class="wiki-h2 reveal" id="stack">Full Tech Stack</h2>
+
+    <table class="wiki-table reveal">
+      <thead><tr><th>Category</th><th>Technology</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Language</td><td><code>Kotlin</code> · <code>Java</code></td><td>Primary development languages</td></tr>
+        <tr><td>UI</td><td><code>Jetpack Compose</code> · Material Design 3</td><td>Declarative UI framework</td></tr>
+        <tr><td>Architecture</td><td>MVVM · Clean Architecture · Hilt</td><td>Scalability & testability</td></tr>
+        <tr><td>Async</td><td>Coroutines · Flow · StateFlow</td><td>Reactive programming</td></tr>
+        <tr><td>Networking</td><td>Retrofit · OkHttp · Gson</td><td>REST API integration</td></tr>
+        <tr><td>AI Backend</td><td>Anthropic Claude API</td><td>Translation intelligence</td></tr>
+        <tr><td>Firebase</td><td>Auth · Firestore · FCM · Crashlytics</td><td>Backend-as-a-Service</td></tr>
+        <tr><td>Local DB</td><td>Room · SharedPreferences</td><td>Offline-first storage</td></tr>
+        <tr><td>DevOps</td><td>GitHub Actions · Azure DevOps</td><td>CI/CD automation</td></tr>
+        <tr><td>Testing</td><td>JUnit · Espresso · Mockk</td><td>Quality assurance</td></tr>
+        <tr><td>Web</td><td>Next.js · HTML5 · GitHub Pages</td><td>Portfolio & documentation</td></tr>
+        <tr><td>Tools</td><td>Android Studio · Git · Postman · Gradle</td><td>Development toolchain</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ornament">— ✦ ✦ ✦ —</div>
+
+    <p class="wiki-p reveal" style="text-align:center;font-style:italic;color:var(--muted);font-size:0.85rem">
+      Wiki maintained by Moe Kyaw Aung · Senior Android Developer · Microsoft · Tachileik, Myanmar<br/>
+      <a href="https://github.com/Moe-kyaw-Aung-microsoft" style="color:var(--gold);text-decoration:none">github.com/Moe-kyaw-Aung-microsoft</a>
+    </p>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+const obs = new IntersectionObserver(
+  entries => entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } }),
+  { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+);
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Active nav highlight
+const sections = document.querySelectorAll('[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if(window.scrollY >= s.offsetTop - 120) current = s.id; });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
